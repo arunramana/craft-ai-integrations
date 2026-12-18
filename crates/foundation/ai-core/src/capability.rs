@@ -101,6 +101,7 @@ pub const WELL_KNOWN: &[&str] = &[
     "image.outpaint",
     "image.segment",
     "image.matte",
+    "image.depth",
     "image.upscale",
     "image.vectorize",
     "audio.transcribe",

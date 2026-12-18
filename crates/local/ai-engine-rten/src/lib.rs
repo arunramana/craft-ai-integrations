@@ -28,6 +28,7 @@
     clippy::unreachable
 )]
 
+pub mod depth;
 pub mod matte;
 pub mod picture;
 pub mod resample;
