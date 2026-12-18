@@ -18,7 +18,7 @@ const STD: [f32; 3] = [0.229, 0.224, 0.225];
 /// Weights for resampling `src` samples to `dst` with a triangle filter whose width grows with the
 /// reduction (an antialiased bilinear, the way Pillow's `BILINEAR` and most photo tools do it).
 /// Each entry is the first source index and its weights, which sum to one.
-fn weights(src: usize, dst: usize) -> Vec<(usize, Vec<f32>)> {
+pub(crate) fn weights(src: usize, dst: usize) -> Vec<(usize, Vec<f32>)> {
     let scale = src as f64 / dst as f64;
     let width = scale.max(1.0);
     (0..dst)
