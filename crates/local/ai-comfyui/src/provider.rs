@@ -289,8 +289,13 @@ impl Provider for ComfyProvider {
             let source = self.upload(InputRole::Source, &source)?;
             let mask = self.upload(InputRole::Mask, &mask)?;
             workflow.render_with_uploads(request, &source, &mask)?
-        } else if workflow.capability().as_str() == "video.generate" && workflow.needs_uploads() {
-            // A video workflow's start image, read and checked before it is sent.
+        } else if matches!(
+            workflow.capability().as_str(),
+            "video.generate" | "image.edit"
+        ) && workflow.needs_uploads()
+        {
+            // A video workflow's start image or the picture to edit, read and checked before it
+            // is sent.
             let source = self.read_role(request, InputRole::Source)?;
             let source = self.upload(InputRole::Source, &source)?;
             workflow.render_with_source(request, &source)?

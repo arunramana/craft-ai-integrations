@@ -1,5 +1,5 @@
-//! Offline-testable local ComfyUI workflow adapter. Image/video generation and image inpaint
-//! via API-format graphs. No guessed model catalog, large-media handles, or global interruption.
+//! Offline-testable local ComfyUI workflow adapter. Image/video generation, image inpaint and
+//! image edit via API-format graphs. No guessed model catalog, large-media handles, or global interruption.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,

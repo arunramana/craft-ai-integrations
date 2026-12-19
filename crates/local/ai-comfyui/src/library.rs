@@ -58,7 +58,8 @@ pub struct WorkflowSpec {
     /// When absent, the only node with a plain string `text` input is used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prompt: Option<Binding>,
-    /// Required for image.inpaint and image.segment, optional for video.generate (its start image);
+    /// Required for image.inpaint, image.segment and image.edit, optional for video.generate (its
+    /// start image);
     /// maps the uploaded source filename to a LoadImage node.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<Binding>,
@@ -118,6 +119,20 @@ impl WorkflowSpec {
                     .ok_or_else(|| AiError::invalid("selecting needs a source binding"))?,
             );
         }
+        if self.capability == "image.edit" {
+            if self.mask.is_some() {
+                return Err(AiError::invalid("an edit workflow has no mask binding"));
+            }
+            return Workflow::import_edit(
+                id,
+                self.graph.clone(),
+                binding,
+                &output,
+                self.source
+                    .clone()
+                    .ok_or_else(|| AiError::invalid("editing needs a source binding"))?,
+            );
+        }
         if self.capability == "video.generate"
             && self.mask.is_none()
             && let Some(source) = &self.source
@@ -132,7 +147,7 @@ impl WorkflowSpec {
         }
         if self.source.is_some() || self.mask.is_some() {
             return Err(AiError::invalid(
-                "source and mask bindings need image.inpaint; a source binding alone needs image.segment or video.generate",
+                "source and mask bindings need image.inpaint; a source binding alone needs image.segment, image.edit or video.generate",
             ));
         }
         Workflow::import(id, &self.capability, self.graph.clone(), binding, &output)
