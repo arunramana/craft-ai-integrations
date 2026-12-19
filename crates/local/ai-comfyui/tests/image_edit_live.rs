@@ -132,3 +132,10 @@ fn a_gentle_edit_keeps_the_picture_and_changes_its_surface() {
     assert!(mean_change > 0.5, "the picture changed");
     assert!(mean_change < 40.0, "the picture is still the same picture");
 }
+
+/// Every step of the FLUX.2 klein edit graph is one of ComfyUI's own, so running it on this
+/// computer needs no agreement to send the picture anywhere.
+#[test]
+fn the_klein_edit_graph_keeps_the_picture_on_this_computer() {
+    assert_eq!(workflow().unknown_steps(), Vec::<String>::new());
+}
