@@ -102,6 +102,22 @@ fn try_builtin() -> Option<Vec<Feature>> {
     // Built in only: Depth Anything V2 Small on rten, on the processor.
     depth.locals = vec![depth_anything()];
 
+    let mut finish = feature(
+        "ai-finish",
+        "AI finish",
+        "Give an effect's result a last pass with a picture-editing model, so it looks more natural while keeping what is there.",
+        "image.edit",
+    )?;
+    finish.inputs = vec![InputRole::Source, InputRole::Prompt];
+    finish.uses = uses(&[("PhotoCraft", "Blend Into Surface")]);
+    // No built-in recipe: an edit workflow in the person's own ComfyUI (for example FLUX.2 klein
+    // 4B), or a hosted editor.
+    finish.cloud = vec![cloud(
+        "openai",
+        "OpenAI image editing",
+        "Your own OpenAI key, billed by OpenAI. Not run live for this tool yet.",
+    )];
+
     let mut remove = feature(
         "remove-object",
         "Remove objects",
@@ -227,6 +243,6 @@ fn try_builtin() -> Option<Vec<Feature>> {
     ];
 
     Some(vec![
-        select, background, depth, remove, fill, expand, extend, image, video,
+        select, background, depth, finish, remove, fill, expand, extend, image, video,
     ])
 }
