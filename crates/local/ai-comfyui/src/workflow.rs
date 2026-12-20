@@ -7,6 +7,7 @@ use craft_ai_core::{AiError, ErrorKind, ModelId, Request};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+mod edit;
 mod video;
 
 const MAX_GRAPH_BYTES: usize = 1024 * 1024;
@@ -59,10 +60,10 @@ impl Workflow {
             .map_err(|_| AiError::invalid("invalid workflow capability"))?;
         if !matches!(
             capability.as_str(),
-            "image.generate" | "video.generate" | "image.inpaint" | "image.segment"
+            "image.generate" | "video.generate" | "image.inpaint" | "image.segment" | "image.edit"
         ) {
             return Err(AiError::unsupported(
-                "only image.generate, video.generate, image.inpaint and image.segment workflows are mapped",
+                "only image.generate, video.generate, image.inpaint, image.segment and image.edit workflows are mapped",
             ));
         }
         if serde_json::to_vec(&graph).map_or(true, |v| v.len() > MAX_GRAPH_BYTES) {
@@ -118,6 +119,9 @@ impl Workflow {
             return Err(AiError::invalid(
                 "segmenting needs an explicit source binding",
             ));
+        }
+        if capability.as_str() == "image.edit" {
+            return Err(AiError::invalid("editing needs an explicit source binding"));
         }
         Ok(Self {
             id,
@@ -349,7 +353,7 @@ impl Workflow {
                 .accepting(InputRole::Mask, 1)
                 .requiring(InputRole::Mask);
         }
-        if self.capability.as_str() == "image.segment"
+        if matches!(self.capability.as_str(), "image.segment" | "image.edit")
             || (self.capability.as_str() == "video.generate" && self.source.is_some())
         {
             spec = spec
@@ -438,10 +442,13 @@ impl Workflow {
         self.render_mapped(request, &[])
     }
 
-    /// Substitute the server-returned filename of the uploaded source image (segment workflows and
-    /// video workflows with a start image).
+    /// Substitute the server-returned filename of the uploaded source image (segment and edit
+    /// workflows, and video workflows with a start image).
     pub fn render_with_source(&self, request: &Request, source: &str) -> Result<Value, AiError> {
-        if !matches!(self.capability.as_str(), "image.segment" | "video.generate") {
+        if !matches!(
+            self.capability.as_str(),
+            "image.segment" | "video.generate" | "image.edit"
+        ) {
             return Err(AiError::unsupported(
                 "this workflow has no source-only mapping",
             ));
