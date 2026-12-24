@@ -5,7 +5,7 @@
 //! enforces before anything is built.
 //!
 //! Params that are passed through (anything else is ignored): `size`, `quality`, `background`,
-//! `output_format`, `output_compression`, `style`, `moderation`.
+//! `output_format`, `output_compression`, `style`, `moderation`, `complexity`.
 //!
 //! Inputs must be inline PNG, JPEG or WebP data. A handle (a path or URL) is refused, because this
 //! adapter does not read files or fetch URLs on an app's behalf.
@@ -26,6 +26,7 @@ const PASS_THROUGH: &[&str] = &[
     "output_compression",
     "style",
     "moderation",
+    "complexity",
 ];
 
 /// A request ready to send.
@@ -360,6 +361,18 @@ mod tests {
             .with_input(InputRole::Reference, png());
         let s = body_str(&edit_plan("gpt-image-1", &r).unwrap());
         assert_eq!(s.matches("name=\"image[]\"").count(), 2);
+    }
+
+    #[test]
+    fn an_edit_carries_the_options_it_was_given_and_no_others() {
+        let r = req("image.edit")
+            .with_input(InputRole::Source, png())
+            .with_param("size", json!("1152x768"))
+            .with_param("complexity", json!("low"));
+        let s = body_str(&edit_plan("gpt-image-1", &r).unwrap());
+        assert!(s.contains("name=\"size\"\r\n\r\n1152x768"));
+        assert!(s.contains("name=\"complexity\"\r\n\r\nlow"));
+        assert!(!s.contains("name=\"quality\""));
     }
 
     #[test]
